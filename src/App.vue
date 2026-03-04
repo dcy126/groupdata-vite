@@ -1,5 +1,5 @@
 <script  lang="ts">
-import { defineComponent,ref,computed } from 'vue'
+import { defineComponent,ref,computed,nextTick,provide } from 'vue'
 import { MailOutlined,AppstoreOutlined,SettingOutlined } from "@ant-design/icons-vue"
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
@@ -19,16 +19,32 @@ export default defineComponent({
       router.replace(key);
     }
     let recent = computed(():number=>{
-      return state.recent
+      return state.recent;
     })
     const checked = (b:boolean)=>{
       commit('setRecent',b);
+      reload();
     };
+
+    let isShow=ref(true);
+
+    const reload = ()=>{
+      isShow.value=false;
+      nextTick(()=>{
+        isShow.value=true
+      })
+    };
+
+    provide('reload',reload);
+    
     return {
       current,
       handleClick,
       checked,
       recent,
+      isShow,
+      reload,
+      changeCurrentRole:state.changeCurrentRole
     };
   },
 })
@@ -59,23 +75,29 @@ export default defineComponent({
         <a-menu-item key="wanjia">
             玩家数据
         </a-menu-item>
+        <a-menu-item key="zongti">
+            数据总览
+        </a-menu-item>
         <a-menu-item key="fengge">
             风格偏好
         </a-menu-item>
-        <a-menu-item key="fenxi1">
+        <a-menu-item key="fenxi">
           武将分析
         </a-menu-item>
         <a-menu-item key="fenxi2">
           关联分析
         </a-menu-item>
+        <a-menu-item key="fenxi3">
+          主公分析
+        </a-menu-item>
       </a-menu>
     </a-layout-header>
     <a-layout-content>
-      <router-view></router-view>
+      <router-view v-if="isShow"></router-view>
     </a-layout-content>
     <a-layout-footer>
       <p>Cu</p>
-      <p>Data Copyright 胡桃泽莉莉 蝎之痕</p>
+      <p>Data Copyright 胡桃泽莉莉 蝎之痕 一抹晚霞</p>
     </a-layout-footer>
   </a-layout>
 </template>

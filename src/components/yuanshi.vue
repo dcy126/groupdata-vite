@@ -1,60 +1,12 @@
 <script lang="ts">
 
 import type { TableProps } from 'ant-design-vue';
-import { usePagination } from 'vue-request';
+import { useRequest } from 'vue-request';
 import { computed, defineComponent,ref } from 'vue';
 
 import {getBaseData} from '../model/base'
 
-const columns = [
-  {
-    title: '日期',
-    dataIndex: 'DATE',
-    sorter: {
-      compare: (a:any, b:any) => Date.parse(a.DATE.toString()) - Date.parse(b.DATE.toString()),
-    },
-    width: '200px',
-  },
-  {
-    title: '主公',
-    dataIndex: 'ZHU',
-    sorter: {
-      compare: (a:any, b:any) => a.ZHU.ROLE.localeCompare(b.ZHU.ROLE),
-    },
-  },
-  {
-    title: '忠臣',
-    children: [
-      {
-        dataIndex: 'ZHONG1',
-      },
-      {
-        dataIndex: 'ZHONG2',
-      },
-    ]
-  },
-  {
-    title: '反贼',
-    children: [
-      {
-        dataIndex: 'FAN1',
-      },
-      {
-        dataIndex: 'FAN2',
-      },
-      {
-        dataIndex: 'FAN3',
-      },
-      {
-        dataIndex: 'FAN4',
-      },
-    ]
-  },
-  {
-    title: '内奸',
-    dataIndex: 'NEI',
-  },
-];
+
 
 
 export default defineComponent({
@@ -63,34 +15,75 @@ export default defineComponent({
       data: dataSource,
       run,
       loading,
-      current,
-      pageSize,
-    } = usePagination(getBaseData, {
-      formatResult: (res: any) => res.data.results,
-      pagination: {
-        currentKey: 'page',
-        pageSizeKey: 'results',
-      },
+    } = useRequest(getBaseData,{
+        formatResult: (res: any) => res.data.results,
+      });
+
+    const pagination = ref({
+      total: (dataSource as any).length,
+      current: 1,
+      pageSize: Math.floor((window.innerHeight-208)/39),
     });
 
-    const pagination = computed(() => ({
-      total: (dataSource as any).length,
-      current: current.value,
-      pageSize: pageSize.value,
-    }));
+    const columns = [
+    {
+      title: '日期',
+      dataIndex: 'DATE',
+      sorter: {
+        compare: (a:any, b:any) => Date.parse(a.DATE.toString()) - Date.parse(b.DATE.toString()),
+      },
+      width: '200px',
+    },
+    {
+      title: '主公',
+      dataIndex: 'ZHU',
+      sorter: {
+        compare: (a:any, b:any) => a.ZHU.ROLE.localeCompare(b.ZHU.ROLE),
+      },
+    },
+    {
+      title: '忠臣',
+      children: [
+        {
+          dataIndex: 'ZHONG1',
+        },
+        {
+          dataIndex: 'ZHONG2',
+        },
+      ]
+    },
+    {
+      title: '反贼',
+      children: [
+        {
+          dataIndex: 'FAN1',
+        },
+        {
+          dataIndex: 'FAN2',
+        },
+        {
+          dataIndex: 'FAN3',
+        },
+        {
+          dataIndex: 'FAN4',
+        },
+      ]
+    },
+    {
+      title: '内奸',
+      dataIndex: 'NEI',
+    },
+  ];
+
 
     const handleTableChange: TableProps['onChange'] = (
       pag: any,
       filters: any,
       sorter: any,
     ) => {
-      run({
-        results: pag.pageSize!,
-        page: pag?.current,
-        sortField: sorter.field,
-        sortOrder: sorter.order,
-        ...filters,
-      });
+      //let {pageSize,current}=pag;
+      pagination.value.pageSize = pag.pageSize
+      pagination.value.current = pag.current
     };
 
 
